@@ -23,13 +23,13 @@ npm run deploy
 ```
 
 İlk yayında Cloudflare senden bir **workers.dev alt adı** seçmeni isteyebilir (ör. `adopeek`).
-Sonunda şuna benzer bir adres yazar: `https://mekan.adopeek.workers.dev`
+Sonunda şuna benzer bir adres yazar: `https://mekan.mekan-cloudflare.workers.dev`
 
 ## 4. Adresi uygulamaya göm
 `client/app.js` dosyasının en başındaki satırı değiştir (`https` yerine `wss`):
 
 ```js
-const DEFAULT_SERVER_URL = 'wss://mekan.adopeek.workers.dev';
+const DEFAULT_SERVER_URL = 'wss://mekan.mekan-cloudflare.workers.dev';
 ```
 
 GitHub'a gönderince Actions yeni `.exe`'yi derler; bu sürümü kuran herkes doğrudan bulut sunucuna bağlanır.

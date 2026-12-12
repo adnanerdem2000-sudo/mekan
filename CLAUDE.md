@@ -11,7 +11,7 @@ Kullanıcıyla Türkçe konuş. Arayüz metinleri ve kod yorumları da Türkçe.
   İstemciyle JSON mesajlarla haberleşir: `{ t: 'mesaj_türü', ... }`. İşleyiciler `handlers` nesnesindedir.
   Şifreler Node'da scrypt, Cloudflare'de PBKDF2 (`pbkdf2$<tur>$<hex>`) ile saklanır; doğrulama ikisini de tanır.
 - `server/server.js`: Node girişi. `ws` (WebSocket) ve Node'un yerleşik `node:sqlite` modülüyle core.js'i çalıştırır (Node 22.13+).
-- `cloudflare/`: Ücretsiz ve kartsız bulut sürümü (Cloudflare Workers + SQLite'lı tek Durable Object "ana"). `src/index.js`, core.js'i DO SQLite'ı üzerinde (`prepare().get/all/run` taklidiyle) çalıştırır.
+- `cloudflare/`: Ücretsiz ve kartsız bulut sürümü (Cloudflare Workers + SQLite'lı tek Durable Object "mekan"). `src/index.js`, core.js'i DO SQLite'ı üzerinde (`prepare().get/all/run` taklidiyle) çalıştırır.
   Ücretsiz planda istek başına 10 ms işlemci sınırı var: ağır işlemlerden kaçın. Yerelde: `cd cloudflare && npm run dev` (port 8787). Kurulum: CLOUDFLARE-KURULUMU.md.
 - `client/`: Electron uygulaması. `main.js` pencereyi açar ve genel kısayolları yönetir, `preload.js` kısayol ve ekran kaynağı seçme köprüsüdür (ekran paylaşımı: `desktopCapturer` + `setDisplayMediaRequestHandler`).
   `index.html`, `style.css` ve `app.js` çerçevesiz, düz JS arayüzdür.

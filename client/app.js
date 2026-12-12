@@ -3,7 +3,7 @@
 
 // Bulut sunucusunu kurduktan sonra buraya onun adresini yaz (ör. 'wss://mekan.duckdns.org')
 // ve .exe'yi yeniden derle. Böylece kullanıcılar hiçbir adres girmeden doğrudan bağlanır.
-const DEFAULT_SERVER_URL = 'ws://localhost:3000';
+const DEFAULT_SERVER_URL = 'wss://mekan.mekan-cloudflare.workers.dev';
 
 // Ses bağlantısı sunucuları: girişte sunucudan gelir (bulutta TURN aktarıcısı da içerir), yoksa yalnızca STUN
 let iceServers = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];

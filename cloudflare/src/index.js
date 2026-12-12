@@ -1,5 +1,5 @@
 // Mekan sunucusunun Cloudflare sürümü.
-// Bütün bağlantılar tek bir Durable Object'e ("ana") gider; o nesne kendi SQLite veritabanını tutar
+// Bütün bağlantılar tek bir Durable Object'e ("mekan") gider; o nesne kendi SQLite veritabanını tutar
 // ve asıl mantığı Node sunucusuyla aynı dosyadan (server/core.js) çalıştırır.
 import { DurableObject } from 'cloudflare:workers';
 import { createMekan } from '../../server/core.js';
@@ -80,6 +80,6 @@ export class Mekan extends DurableObject {
 
 export default {
   fetch(request, env) {
-    return env.MEKAN.get(env.MEKAN.idFromName('ana')).fetch(request);
+    return env.MEKAN.get(env.MEKAN.idFromName('mekan')).fetch(request);
   },
 };
