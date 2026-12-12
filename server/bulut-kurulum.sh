@@ -30,7 +30,7 @@ fi
 echo "==> 2/6 Mekan dosyaları kopyalanıyor"
 sudo useradd --system --home "$DATA_DIR" --shell /usr/sbin/nologin mekan 2>/dev/null || true
 sudo mkdir -p "$APP_DIR" "$DATA_DIR" "$CONF_DIR"
-sudo cp "$SRC_DIR/server.js" "$SRC_DIR/package.json" "$APP_DIR/"
+sudo cp "$SRC_DIR/server.js" "$SRC_DIR/core.js" "$SRC_DIR/package.json" "$APP_DIR/"
 [ -f "$SRC_DIR/package-lock.json" ] && sudo cp "$SRC_DIR/package-lock.json" "$APP_DIR/"
 (cd "$APP_DIR" && sudo npm install --omit=dev --no-audit --no-fund)
 sudo chown -R mekan:mekan "$DATA_DIR"

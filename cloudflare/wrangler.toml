@@ -1,0 +1,15 @@
+# Mekan sunucusunun Cloudflare Workers ayarları (ücretsiz plan, kart gerekmez)
+# Yayınlamak: npx wrangler login  ->  npm run deploy
+name = "mekan"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[durable_objects.bindings]]
+name = "MEKAN"
+class_name = "Mekan"
+
+# Ücretsiz planda yalnızca SQLite kullanan Durable Object'ler açılabilir
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Mekan"]

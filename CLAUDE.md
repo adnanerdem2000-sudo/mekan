@@ -5,15 +5,19 @@ Uzun vadeli hedef: Sanalika tarzı sosyal alanlar (2D dünya, sinema odası, min
 Kullanıcıyla Türkçe konuş. Arayüz metinleri ve kod yorumları da Türkçe.
 
 ## Yapı
-- `server/server.js`: Tek dosyalık sunucu. `ws` (WebSocket) ve Node'un yerleşik `node:sqlite` modülünü kullanır (Node 22.13+).
+- `server/core.js`: Sunucunun asıl mantığı (`createMekan({ db, ... })`). Hem Node sunucusu hem Cloudflare sürümü bunu kullanır; yeni özellikler buraya yazılır.
   Hesaplar (scrypt ile şifrelenir), sunucular, kanallar, roller ve yetkiler (bit maskesi: ADMIN=1, MANAGE_CHANNELS=2, MANAGE_ROLES=4, KICK=8, MUTE_MEMBERS=16, MANAGE_MESSAGES=32; ALL_PERMS=63),
   arkadaşlar, özel mesajlar, birebir aramalar (`call_*` işleyicileri, bellekteki `calls` haritası) ve WebRTC sinyal aktarımı burada.
   İstemciyle JSON mesajlarla haberleşir: `{ t: 'mesaj_türü', ... }`. İşleyiciler `handlers` nesnesindedir.
+  Şifreler Node'da scrypt, Cloudflare'de PBKDF2 (`pbkdf2$<tur>$<hex>`) ile saklanır; doğrulama ikisini de tanır.
+- `server/server.js`: Node girişi. `ws` (WebSocket) ve Node'un yerleşik `node:sqlite` modülüyle core.js'i çalıştırır (Node 22.13+).
+- `cloudflare/`: Ücretsiz ve kartsız bulut sürümü (Cloudflare Workers + SQLite'lı tek Durable Object "ana"). `src/index.js`, core.js'i DO SQLite'ı üzerinde (`prepare().get/all/run` taklidiyle) çalıştırır.
+  Ücretsiz planda istek başına 10 ms işlemci sınırı var: ağır işlemlerden kaçın. Yerelde: `cd cloudflare && npm run dev` (port 8787). Kurulum: CLOUDFLARE-KURULUMU.md.
 - `client/`: Electron uygulaması. `main.js` pencereyi açar ve genel kısayolları yönetir, `preload.js` kısayol ve ekran kaynağı seçme köprüsüdür (ekran paylaşımı: `desktopCapturer` + `setDisplayMediaRequestHandler`).
   `index.html`, `style.css` ve `app.js` çerçevesiz, düz JS arayüzdür.
   Ses: kişiler birbirine doğrudan WebRTC ile bağlanır (arama da aynı eş kodunu kullanır). Yeniden müzakere "perfect negotiation" düzeniyle yapılır; ekran yayını yalnızca `watch` isteyen eşe eklenir. Uzaktan gelen ses GainNode'dan geçer (kişi başı %0–200 ses seviyesi için).
   `DEFAULT_SERVER_URL`, `app.js` dosyasının başındadır.
-- `server/bulut-kurulum.sh`: Ubuntu bulut makinesine (Oracle Always Free) systemd + Caddy (wss) kurulumu yapar.
+- `server/bulut-kurulum.sh`: Ubuntu bulut makinesine (Oracle Always Free) systemd + Caddy (wss) + coturn kurulumu yapar (Cloudflare'e alternatif).
 - `.github/workflows/exe-derle.yml`: Windows .exe'yi GitHub Actions'ta derler.
 
 ## Çalıştırma

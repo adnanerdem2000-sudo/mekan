@@ -118,7 +118,8 @@ Giriş ekranında **"Sunucu adresi"** bölümü var. Varsayılan adres `ws://loc
 | Aynı ev veya okul ağındasınız | `ws://SENIN-YEREL-IP:3000` (ör. `ws://192.168.1.25:3000`; IP'ni `ipconfig` komutuyla öğrenirsin) | Ücretsiz |
 | İnternet üzerinden, senin bilgisayarından | Modemde 3000 portunu yönlendir, sonra `ws://SENIN-DIŞ-IP:3000` | Ücretsiz (bilgisayarın açık kalmalı) |
 | Port açamıyorsan | playit.gg gibi ücretsiz bir tünel servisi sana bir adres verir | Ücretsiz |
-| **Sunucu 7/24 açık kalsın, senin bilgisayarın kapalı olabilsin (önerilen)** | Adımlar **BULUT-KURULUMU.md** dosyasında: Oracle Cloud'un ücretsiz makinesi ve tek komutluk kurulum | Ücretsiz |
+| **Sunucu 7/24 açık kalsın, senin bilgisayarın kapalı olabilsin (önerilen)** | Adımlar **CLOUDFLARE-KURULUMU.md** dosyasında: Cloudflare'in ücretsiz planı, kart istemez | Ücretsiz |
+| Kendi bulut makinen olsun (ses aktarıcısı dahil) | Adımlar **BULUT-KURULUMU.md** dosyasında: Oracle Cloud'un ücretsiz makinesi (kart ister) | Ücretsiz |
 
 Windows Güvenlik Duvarı sorarsa Node.js'e **izin ver**.
 
@@ -146,7 +147,9 @@ Windows Güvenlik Duvarı sorarsa Node.js'e **izin ver**.
 ## Dosyalar
 
 ```
-server/server.js         Sunucu (hesaplar, kanallar, mesajlar, ses sinyali). Veriler mekan.db dosyasında tutulur.
+server/core.js           Sunucunun asıl mantığı (hesaplar, kanallar, mesajlar, ses sinyali)
+server/server.js         Node sunucusu. Veriler mekan.db dosyasında tutulur.
+cloudflare/              Cloudflare (ücretsiz, kartsız) sürümü
 client/main.js           Electron penceresi ve genel kısayollar
 client/preload.js        Kısayollar için arayüz köprüsü
 client/index.html        Arayüz
