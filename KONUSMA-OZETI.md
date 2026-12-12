@@ -66,4 +66,4 @@ Sunucu, benim bilgisayarım kapalıyken de çalışmalı ki insanlar ben olmadan
 7. Avatar kıyafetleri, oda dekorasyonu, sanal para
 
 ## Yapılacak küçük işler
-- Projeyi bir GitHub deposuna yüklemek
+- ✅ Proje GitHub'da: https://github.com/adnanerdem2000-sudo/mekan (gizli depo). Her gönderimde Actions .exe'yi derler (Actions → son çalıştırma → Artifacts → Mekan-Kurulum). Derleme ayarında yayınlama kapalı (--publish never); açılırsa izin hatasıyla düşer.
