@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: http: https:; connect-src ws: wss:; media-src 'self' blob:;" />
+  <title>Mekan</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Giriş / Kayıt -->
+  <section id="auth" class="screen">
+    <div class="auth-card">
+      <div class="brand"><span class="brand-mark">☕</span><span>Mekan</span></div>
+      <p class="auth-sub">Arkadaşlarınla buluş, sohbet et, bir masaya otur.</p>
+      <div class="tabs">
+        <button class="tab active" data-mode="login">Giriş yap</button>
+        <button class="tab" data-mode="register">Hesap oluştur</button>
+      </div>
+      <form id="authForm" autocomplete="off">
+        <label>Kullanıcı adı <input id="authUser" maxlength="20" required /></label>
+        <label>Şifre <input id="authPass" type="password" minlength="6" required /></label>
+        <p id="authError" class="form-error"></p>
+        <button id="authSubmit" class="btn primary" type="submit">Giriş yap</button>
+      </form>
+      <details class="server-addr">
+        <summary>Sunucu adresi</summary>
+        <input id="serverUrl" placeholder="ws://localhost:3000" />
+        <small>Başka bir Mekan sunucusuna bağlanmak için adresini yaz.</small>
+      </details>
+    </div>
+  </section>
+
+  <!-- Ana uygulama -->
+  <section id="app" class="screen hidden">
+    <header class="topbar">
+      <div class="topbar-brand"><span class="brand-mark sm">☕</span>Mekan</div>
+      <nav id="serverList" class="server-tabs"></nav>
+    </header>
+
+    <aside class="channels">
+      <!-- Sunucu görünümü -->
+      <div id="serverSide" class="side">
+        <header id="serverHead" class="channels-head clickable" title="Sunucu menüsü">
+          <span id="serverName"></span><span class="chev">▾</span>
+        </header>
+        <div class="channel-scroll">
+          <div class="group-title">Sohbet <button class="add hidden" data-add="text" title="Sohbet kanalı aç">+</button></div>
+          <ul id="textChannels"></ul>
+          <div class="group-title">Masalar <button class="add hidden" data-add="voice" title="Masa (ses kanalı) aç">+</button></div>
+          <ul id="voiceChannels" class="tables"></ul>
+        </div>
+      </div>
+      <!-- Ana sayfa görünümü (arkadaşlar + özel mesajlar) -->
+      <div id="homeSide" class="side hidden">
+        <header class="channels-head">Arkadaşlar ve mesajlar</header>
+        <div class="channel-scroll">
+          <div id="friendsNav" class="channel"><span class="ico">👥</span>Arkadaşlar<span id="pendingBadge" class="badge hidden"></span></div>
+          <div class="group-title">Özel mesajlar</div>
+          <ul id="dmList"></ul>
+        </div>
+      </div>
+
+      <div id="voicePanel" class="voice-panel hidden">
+        <div class="voice-info">
+          <div id="voiceTitle" class="voice-ok">Masadasın</div>
+          <div id="voiceChannelName" class="muted-text clickable"></div>
+        </div>
+        <button id="screenBtn" class="icon-btn" title="Ekranını paylaş"></button>
+        <button id="leaveVoice" class="icon-btn danger" title="Sesten ayrıl">✕</button>
+      </div>
+      <footer class="me">
+        <div id="meAvatar" class="avatar"></div>
+        <div class="me-name"><strong id="meName"></strong><span id="meStatus" class="muted-text">çevrim içi</span></div>
+        <button id="muteBtn" class="icon-btn" title="Mikrofonu kapat"></button>
+        <button id="deafBtn" class="icon-btn" title="Sesi kapat"></button>
+        <button id="settingsBtn" class="icon-btn" title="Ayarlar"></button>
+      </footer>
+    </aside>
+
+    <main class="chat">
+      <!-- Sohbet (kanal veya özel mesaj) -->
+      <div id="chatView" class="view">
+        <header class="chat-head"><span id="chatIcon" class="hash">#</span><span id="channelTitle"></span>
+          <span class="head-space"></span>
+          <button id="callBtn" class="icon-btn hidden" title="Sesli arama başlat"></button>
+        </header>
+        <div id="callBar" class="call-bar hidden"></div>
+        <div id="messages" class="messages"></div>
+        <form id="msgForm" class="composer"><input id="msgInput" maxlength="2000" autocomplete="off" /></form>
+      </div>
+      <!-- Arkadaşlar -->
+      <div id="friendsView" class="view hidden">
+        <header class="chat-head friends-head">
+          <span>👥 Arkadaşlar</span>
+          <button class="ftab active" data-ftab="online">Çevrim içi</button>
+          <button class="ftab" data-ftab="all">Tümü</button>
+          <button class="ftab" data-ftab="pending">Bekleyen</button>
+          <button class="ftab add-friend" data-ftab="add">Arkadaş ekle</button>
+        </header>
+        <div id="friendsBody" class="friends-body"></div>
+      </div>
+      <!-- Ekran yayını izleme -->
+      <div id="stageView" class="view stage hidden">
+        <header class="chat-head">
+          <span class="live-tag">CANLI</span><span id="stageTitle"></span>
+          <span class="head-space"></span>
+          <button id="stageFull" class="btn sm" type="button">Tam ekran</button>
+          <button id="stageClose" class="btn sm" type="button">Kapat</button>
+        </header>
+        <div class="stage-body">
+          <video id="stageVideo" autoplay playsinline muted></video>
+          <div id="stageWait" class="stage-wait">Yayın yükleniyor…</div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="members">
+      <div id="memberList"></div>
+    </aside>
+
+    <div id="banner" class="banner hidden">Bağlantı koptu, yeniden bağlanılıyor…</div>
+  </section>
+
+  <!-- Genel pencere -->
+  <div id="modal" class="modal hidden">
+    <form id="modalForm" class="modal-card">
+      <h2 id="modalTitle"></h2>
+      <div id="modalBody"></div>
+      <div class="modal-actions">
+        <button type="button" id="modalCancel" class="btn">Vazgeç</button>
+        <button type="submit" class="btn primary" id="modalOk">Tamam</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="notices" class="notices"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "mekan-server",
+  "version": "0.7.0",
+  "private": true,
+  "description": "Mekan sohbet uygulamasının sunucusu",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
