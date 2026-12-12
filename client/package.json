@@ -27,6 +27,7 @@
       "index.html",
       "style.css",
       "app.js",
+      "logo.png",
       "build/icon.png"
     ],
     "win": {

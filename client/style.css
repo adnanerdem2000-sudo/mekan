@@ -637,3 +637,7 @@ input, select, textarea { border-radius: 10px; }
 .ftab.add-friend { background: var(--accent); color: var(--accent-ink); }
 .ftab.add-friend.active { background: none; color: var(--accent); }
 .chev { font-size: 12px; }
+
+/* Resmi logo (turuncu M + mikrofon) */
+img.brand-mark { display: block; object-fit: cover; background: #000; box-shadow: 0 0 14px rgba(240, 140, 40, .35); }
+img.brand-mark:not(.sm) { width: 52px; height: 52px; border-radius: 14px; }
