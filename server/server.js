@@ -14,6 +14,21 @@ const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'mekan.db');
 // Yetkiler (bit maskesi)
 const P = { ADMIN: 1, MANAGE_CHANNELS: 2, MANAGE_ROLES: 4, KICK: 8, MUTE_MEMBERS: 16, MANAGE_MESSAGES: 32 };
 const ALL_PERMS = 63;
+// Ses bağlantısı sunucuları. TURN_SECRET verilirse (bulut kurulumu coturn'ü bununla kurar) her kullanıcıya
+// 24 saat geçerli TURN kimliği üretilir; sıkı ağlarda (mobil, okul, bazı modemler) ses bu aktarıcı üzerinden akar.
+const TURN_SECRET = process.env.TURN_SECRET || '';
+const TURN_HOST = process.env.TURN_HOST || '';
+const TURN_TTL = 24 * 3600;
+function iceServers(userId) {
+  const list = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }];
+  if (TURN_SECRET && TURN_HOST) {
+    // coturn "use-auth-secret" biçimi: kullanıcı adı = bitiş zamanı:id, şifre = HMAC-SHA1(gizli anahtar, kullanıcı adı)
+    const username = `${Math.floor(Date.now() / 1000) + TURN_TTL}:${userId}`;
+    const credential = crypto.createHmac('sha1', TURN_SECRET).update(username).digest('base64');
+    list.push({ urls: [`stun:${TURN_HOST}:3478`, `turn:${TURN_HOST}:3478?transport=udp`, `turn:${TURN_HOST}:3478?transport=tcp`], username, credential });
+  }
+  return list;
+}
 const MAX_AVATAR_BYTES = 40 * 1024;
 const BIO_MAX = 190;
 
@@ -453,7 +468,7 @@ function authOk(ws, user, token) {
   if (!wasOnline) online.set(user.id, new Set());
   online.get(user.id).add(ws);
   const newcomer = q.insertMember.run(PUBLIC_SERVER_ID, user.id).changes > 0;
-  send(ws, { t: 'auth_ok', token, user: { ...user, av: av(user.id) } });
+  send(ws, { t: 'auth_ok', token, user: { ...user, av: av(user.id) }, ice: iceServers(user.id) });
   send(ws, statePayload(user.id));
   send(ws, friendsPayload(user.id));
   send(ws, dmListPayload(user.id));
@@ -762,6 +777,11 @@ const handlers = {
       q.deleteMessage.run(id);
       sendToChannel(ch, { t: 'message_delete', channelId: ch.id, id });
     }
+  },
+
+  // --- Ses bağlantısı sunucuları (TURN kimliği süresi dolmasın diye istemci düzenli yeniler) ---
+  get_ice(ws) {
+    send(ws, { t: 'ice', ice: iceServers(ws.user.id) });
   },
 
   // --- Profil ---

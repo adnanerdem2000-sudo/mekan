@@ -5,7 +5,8 @@
 // ve .exe'yi yeniden derle. Böylece kullanıcılar hiçbir adres girmeden doğrudan bağlanır.
 const DEFAULT_SERVER_URL = 'ws://localhost:3000';
 
-const ICE_SERVERS = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
+// Ses bağlantısı sunucuları: girişte sunucudan gelir (bulutta TURN aktarıcısı da içerir), yoksa yalnızca STUN
+let iceServers = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }];
 const PERM = { ADMIN: 1, MANAGE_CHANNELS: 2, MANAGE_ROLES: 4, KICK: 8, MUTE_MEMBERS: 16, MANAGE_MESSAGES: 32 };
 const ALL_PERMS = 63;
 const BIO_MAX = 190;
@@ -250,6 +251,7 @@ function handle(m) {
       state.token = m.token;
       state.user = m.user;
       noteAvatars([m.user]);
+      if (Array.isArray(m.ice) && m.ice.length) iceServers = m.ice;
       localStorage.setItem('mekan_token', m.token);
       showApp();
       break;
@@ -317,6 +319,9 @@ function handle(m) {
       if (state.view === 'server') renderChannels();
       break;
     }
+    case 'ice':
+      if (Array.isArray(m.ice) && m.ice.length) iceServers = m.ice;
+      break;
     case 'call_state':
       noteAvatars(m.users);
       onCallState(m);
@@ -1768,7 +1773,7 @@ async function changeInputDevice() {
 
 function createPeer(userId, initiator) {
   closePeer(userId);
-  const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+  const pc = new RTCPeerConnection({ iceServers });
   const peer = {
     pc, pending: [], el: null, gain: null, source: null, stream: null,
     // Yeniden müzakere ("perfect negotiation"): iki taraf aynı anda teklif yaparsa id'si küçük olan geri adım atar
@@ -2129,6 +2134,8 @@ function renderCall() {
   bar.innerHTML = `<div class="call-users">${person(me.id, me.username, false)}${person(c.userId, c.username, c.status !== 'active')}</div>
     <div class="call-status">${statusText}</div><div class="call-actions">${actions}</div>`;
 }
+// TURN kimliği 24 saat geçerli: uzun açık kalan oturumlarda 12 saatte bir yenile
+setInterval(() => { if (state.user) send({ t: 'get_ice' }); }, 12 * 3600 * 1000);
 setInterval(() => { const el = $('#callTimer'); if (el) el.textContent = callTimeStr(); }, 1000);
 
 // ---------- Ekran paylaşımı ----------
