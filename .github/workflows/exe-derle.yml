@@ -1,11 +1,15 @@
 # GitHub'a yüklediğinde Windows kurulum dosyasını (.exe) bulutta ücretsiz derler.
-# Actions sekmesi -> son çalıştırma -> "Mekan-Kurulum" dosyasını indir.
+# Actions sekmesi -> son çalıştırma -> en alttaki "Mekan-Kurulum" dosyasını indir.
 name: Windows .exe derle
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
+# Yalnızca kodu okumak yeterli; .exe bir GitHub sürümüne (release) yüklenmez, indirilebilir dosya olarak kalır
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -18,11 +22,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm install
-      - run: npm run dist
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm run dist -- --publish never
       - uses: actions/upload-artifact@v4
         with:
           name: Mekan-Kurulum
           path: client/dist/*.exe
+          if-no-files-found: error
